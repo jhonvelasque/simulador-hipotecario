@@ -14,9 +14,9 @@ st.markdown("Analiza el impacto de la cuota inicial, pagos anticipados y otras v
 # Sidebar
 st.sidebar.header("Parámetros del Crédito")
 
-precio_inmueble = st.sidebar.number_input("Precio del Inmueble ($)", min_value=10000.0, value=150000.0, step=5000.0)
+precio_inmueble = st.sidebar.number_input("Precio del Inmueble ($)", min_value=10000.0, value=300000.0, step=5000.0)
 porcentaje_inicial = st.sidebar.slider("Cuota Inicial (%)", min_value=0.0, max_value=100.0, value=20.0, step=1.0)
-tasa_interes_anual = st.sidebar.number_input("Tasa de Interés Anual Efectiva (%)", min_value=0.1, value=6.5, step=0.1)
+tasa_interes_anual = st.sidebar.number_input("Tasa de Interés Anual Efectiva (%)", min_value=0.1, value=11.0, step=0.1)
 plazo_anios = st.sidebar.slider("Plazo del Crédito (Años)", min_value=5, max_value=30, value=20, step=1)
 
 st.sidebar.markdown("---")
@@ -24,7 +24,7 @@ st.sidebar.header("Pagos Anticipados")
 st.sidebar.markdown("¿Deseas abonar dinero extra al capital mensualmente para reducir el plazo o los intereses?")
 pago_extra_mensual = st.sidebar.number_input("Abono Extra Mensual ($)", min_value=0.0, value=0.0, step=100.0)
 st.sidebar.markdown("¿Deseas hacer un pago fuerte único en el primer mes?")
-pago_extra_unico = st.sidebar.number_input("Primer Pago Fuerte ($)", min_value=0.0, value=0.0, step=1000.0)
+pago_extra_unico = st.sidebar.number_input("Primer Pago Fuerte ($)", min_value=0.0, value=90000.0, step=1000.0)
 
 # Cálculos Base
 cuota_inicial = precio_inmueble * (porcentaje_inicial / 100)
