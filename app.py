@@ -23,6 +23,8 @@ st.sidebar.markdown("---")
 st.sidebar.header("Pagos Anticipados")
 st.sidebar.markdown("¿Deseas abonar dinero extra al capital mensualmente para reducir el plazo o los intereses?")
 pago_extra_mensual = st.sidebar.number_input("Abono Extra Mensual ($)", min_value=0.0, value=0.0, step=100.0)
+st.sidebar.markdown("¿Deseas hacer un pago fuerte único en el primer mes?")
+pago_extra_unico = st.sidebar.number_input("Primer Pago Fuerte ($)", min_value=0.0, value=0.0, step=1000.0)
 
 # Cálculos Base
 cuota_inicial = precio_inmueble * (porcentaje_inicial / 100)
@@ -33,7 +35,7 @@ plazo_meses = plazo_anios * 12
 # Cálculo de cuota fija sin pagos extras
 cuota_mensual_base = npf.pmt(tasa_interes_mensual, plazo_meses, -monto_prestamo)
 
-def generar_tabla_amortizacion(monto, tasa_mensual, cuota_fija, pago_extra):
+def generar_tabla_amortizacion(monto, tasa_mensual, cuota_fija, pago_extra, pago_unico):
     saldo = monto
     mes = 0
     datos = []
@@ -44,8 +46,11 @@ def generar_tabla_amortizacion(monto, tasa_mensual, cuota_fija, pago_extra):
         mes += 1
         interes_mes = saldo * tasa_mensual
         
-        # El pago total es la cuota fija más el extra, pero no puede ser mayor que el saldo + interés
-        pago_total = min(cuota_fija + pago_extra, saldo + interes_mes)
+        # El pago extra de este mes (mensual recurrente + pago único si es el mes 1)
+        pago_extra_actual = pago_extra + (pago_unico if mes == 1 else 0)
+        
+        # El pago total es la cuota fija más el extra actual, pero no puede ser mayor que el saldo + interés
+        pago_total = min(cuota_fija + pago_extra_actual, saldo + interes_mes)
         
         capital_mes = pago_total - interes_mes
         saldo -= capital_mes
@@ -66,7 +71,7 @@ def generar_tabla_amortizacion(monto, tasa_mensual, cuota_fija, pago_extra):
     return pd.DataFrame(datos)
 
 # Generar datos
-df_amortizacion = generar_tabla_amortizacion(monto_prestamo, tasa_interes_mensual, cuota_mensual_base, pago_extra_mensual)
+df_amortizacion = generar_tabla_amortizacion(monto_prestamo, tasa_interes_mensual, cuota_mensual_base, pago_extra_mensual, pago_extra_unico)
 
 # Resumen de resultados
 st.markdown("### Resumen del Crédito")
@@ -79,7 +84,7 @@ costo_total = monto_prestamo + intereses_totales
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Monto del Préstamo", f"${monto_prestamo:,.2f}")
 col2.metric("Cuota Mensual (Base)", f"${cuota_mensual_base:,.2f}")
-if pago_extra_mensual > 0:
+if pago_extra_mensual > 0 or pago_extra_unico > 0:
     ahorro_intereses = (plazo_meses * cuota_mensual_base - monto_prestamo) - intereses_totales
     meses_ahorrados = plazo_meses - meses_reales
     col3.metric("Intereses Totales", f"${intereses_totales:,.2f}", f"-${ahorro_intereses:,.2f} ahorrados", delta_color="inverse")
